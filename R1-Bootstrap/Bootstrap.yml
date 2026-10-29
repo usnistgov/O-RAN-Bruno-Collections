@@ -1,0 +1,43 @@
+info:
+  name: Bootstrap
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseURL}}{{basePath}}/bootstrap-info"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Check Content-Type", function () {
+          const contentHeader = res.headers['content-type'];
+          expect (contentHeader).to.eql("application/json");
+        });
+
+        test("Check returned JSON"), function() {
+          const data = res.getBody()
+          expect (data.apiName).to.be.a('string')
+          expect (data.apiEndPoint).to.be.a('string')
+        }
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body
+      operator: isJson
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # Bootstrap API Test
+
+  This test is for the Bootstrap API, which only contains one endpoint. 
+  There is no parameters and no body in the request. The response can be varied, so the only required data fields are API name and endpoint.

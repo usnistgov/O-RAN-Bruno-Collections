@@ -1,0 +1,36 @@
+info:
+  name: Get all Services (non-discoveryAPI)
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{baseHost}}{{baseURL}}/service-apis"
+  headers:
+    - name: Authorization
+      value: Bearer eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiQmVhcmVyIiwicm9sZXMiOiJzcnZyZWcgc3J2cXVlcnkgc3J2dXBkYXRlIHNydmRlbGV0ZSIsImNuZiI6eyJ4NXQjUzI1NiI6ImZvb2JhciJ9LCJpc3MiOiJodHRwOi8vc21lLm5pc3Qtb3Jhbi5zdmMuY2x1c3Rlci5sb2NhbC8iLCJzdWIiOiJzcGlmZmU6Ly90ZXN0YmVkLmxvY2FsL3NlcnZpY2UiLCJhdWQiOlsibmlzdC1vcmFuIl0sImV4cCI6MTc3NDU1MDQ0NSwibmJmIjoxNzc0NTI4ODQ1LCJpYXQiOjE3NzQ1Mjg4NDUsImp0aSI6IjMifQ.lByPPiFMlYbp1mehRha4nkpegBDS3Vzabl7NA1YokDKqJChar0L3Da0P5uf0SCLZ1K2i8O1MdKBVpGYKiT62PQ
+    - name: X-Forwarded-Client-Cert
+      value: By=spiffe://testbed.local/service;cert=foobar;extrabit;URI=spiffe://testbed.local/service;
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Check Content-Type", function () {
+          const contentHeader = res.headers['content-type'];
+          expect (contentHeader).to.eql("application/json");
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body
+      operator: isArray
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

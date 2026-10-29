@@ -1,0 +1,50 @@
+info:
+  name: Get Cloud Entity Types (getTopologyEntityTypes)
+  type: http
+  seq: 7
+
+http:
+  method: GET
+  url: "{{baseURL}}{{apiRoot}}/domains/cloud/entity-types?offset=0"
+  params:
+    - name: offset
+      value: "0"
+      type: query
+    - name: limit
+      value: "1"
+      type: query
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Check Content-Type", function () {
+          const contentHeader = res.headers['content-type'];
+          expect (contentHeader).to.eql("application/json");
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body
+      operator: isJson
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+  omitHeaders:
+    - Accept-Encoding
+    - Connection
+
+docs: |-
+  # GET Cloud entity types
+
+  Get the entity-types for the cloud domain. This is part of the TEIV API defined as part of the specification. There is not body sent, and two parameters:
+
+  - offset: where the response set should start
+  - limit: how many should be returned.

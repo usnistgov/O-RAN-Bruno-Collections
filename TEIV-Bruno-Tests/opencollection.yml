@@ -1,0 +1,48 @@
+opencollection: 1.0.0
+
+info:
+  name: teiv-test-bruno
+config:
+  proxy:
+    inherit: true
+    config:
+      protocol: http
+      hostname: ""
+      port: ""
+      auth:
+        username: ""
+        password: ""
+      bypassProxy: ""
+
+request:
+  variables:
+    - name: baseURL
+      value: http://127.0.0.1:8822/
+      description: Host and port
+    - name: apiRoot
+      value: /topology-inventory/v1
+
+docs:
+  content: |-
+    # TEIV SMOS Tests
+
+    This is the Bruno collection for the TEIV SMOS defined by WG10 in the O-RAN ALLIANCE. This collection is 
+    based on the 1.2.1 version of the ORAN.WG10.TEIV-api of the TEIV TS. 
+
+    This collection is used with the basicTEIV implementation developed by NIST for the NIST SMO Skeleton. Some 
+    tests may not be fully specified and not all endpoints have full tests. 
+
+    ## Using this collection
+
+    This collection may be used as-is if used to test the basicTEIV implementation. If used for a different TEIV SMOS implementation some variables may need to change based on the IP address and/or port used for the service.
+
+    ## Limitations
+
+    The NIST SMO Skeleton does not fully implement all features specified by the O-RAN ALLIANCE. Therefor not all possible tests are present. More fully featured implementations of the TEIV SMOS can use this collection as a start to include other tests.
+  type: text/markdown
+bundled: false
+extensions:
+  bruno:
+    ignore:
+      - node_modules
+      - .git

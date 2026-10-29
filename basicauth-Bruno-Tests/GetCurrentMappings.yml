@@ -1,0 +1,65 @@
+info:
+  name: GetCurrentMappings
+  type: http
+  seq: 11
+
+http:
+  method: GET
+  url: "{{basicHost}}/control/provision"
+  headers:
+    - name: X-SME-Forwarded-Client
+      value: By=spiffe://testbed.local/service;Hash=foobar;extrabit;URI=spiffe://testbed.local/exservice;
+      description: "Ignored "
+      disabled: true
+    - name: X-Forwarded-Client-Cert
+      value: By=spiffe://testbed.local/service;Hash=foobar;extrabit;URI=spiffe://testbed.local/exservice;
+      description: Ignored
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Check Content-Type", function () {
+          const contentHeader = res.headers['content-type'];
+          expect (contentHeader).to.eql("application/json");
+        });
+
+        test("Check all defaults returned", function () {
+          const data = res.getBody()
+          expect(data.mappings.length).to.be.at.least(5)
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body
+      operator: isJson
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  # Get Current Scope Mappings
+
+  This test is for the SME to pass through the request for the list of current ID:scope mappings to the authorization server. 
+
+  Since this call uses the `/control` path, it should not be considered part of the test for O-RAN capabilities. This path is part of the management layer of the service.
+
+  ## Prereqs
+
+  - The authorization server must be up and running.
+  - The SME knows the location of the authorization server (if operating in `proxy` mode)
+
+  ## Checks and Tests
+
+  - Assert: response status is `200`
+  - Assert: response body is JSON
+  - Test that the Content-Type is `application/json`
+  - Test that response contains at least 5 entries
+  - Test that default entry is present

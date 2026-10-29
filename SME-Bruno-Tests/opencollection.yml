@@ -1,0 +1,32 @@
+opencollection: 1.0.0
+
+info:
+  name: basicSME-test
+
+request:
+  variables:
+    - name: baseHost
+      value: 127.0.0.1:8811
+    - name: baseURL
+      value: /published-apis/v1/nist-sme
+
+docs:
+  content: |
+    # SME SMOS Collection
+
+    This is the test collection for the SME SMOS. This includes two folders:
+
+    1. **AuthServer:** Queries to the authorization service that the SME is the reverse proxy for in the deployment. In effect, the SME component forwards these queries to the authorization server. These queries are not processed by the authorization middleware, as it is assumed no token is present in the query.
+    2. **SME-service:** Queries to the SME service. These queries do require an authorization token and are processed by the authorization middleware.
+
+    ## Prereqs
+
+    - There is an Oauth2 server operating that the SME component has the address
+    - Clients to the SME service have first obtained a token from the authorization server
+  type: text/markdown
+bundled: false
+extensions:
+  bruno:
+    ignore:
+      - node_modules
+      - .git

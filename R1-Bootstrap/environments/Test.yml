@@ -1,0 +1,8 @@
+name: Test
+variables:
+  - name: baseURL
+    value: http://localhost:8811
+    description: ""
+  - name: basePath
+    value: /bootstrap/v1
+    description: ""

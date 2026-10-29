@@ -1,0 +1,63 @@
+info:
+  name: AddNewProvision
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: "{{basicHost}}/control?new"
+  headers:
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: new
+      value: ""
+      type: query
+  body:
+    type: json
+    data: |-
+      {
+          "workload_id" : "spiffe://cluster.local/newservice/sa/new",
+          "privileges": [
+              {
+                  "audience": "nist-oran",
+                  "services": [
+                      {
+                          "srvName": "urn.o-ran.sme",
+                          "roles": "srvquery"
+                      }
+                  ]
+              }      
+          ]
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+    - expression: res.body
+      operator: isEmpty
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |
+  # Provision New ID-Scope Mapping
+
+  This request adds a new SPIFFE ID and token scope mapping to the authorization server database. The body contains the new mapping as a JSON object. A success should be returned, but no body in the response. 
+
+  ## Prereqs
+
+  - The authorization server is up and running
+  - The body is properly formated
+
+  ## Tests and Checks
+
+  - Assert that the response code is `201`
+  - Assert that the response body is empty

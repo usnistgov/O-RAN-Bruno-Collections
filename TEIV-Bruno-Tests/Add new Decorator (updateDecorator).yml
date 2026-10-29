@@ -1,0 +1,43 @@
+info:
+  name: Add new Decorator (updateDecorator)
+  type: http
+  seq: 24
+
+http:
+  method: POST
+  url: "{{baseURL}}{{apiRoot}}/manage-decorators"
+  body:
+    type: json
+    data: |-
+      {
+        "operation": "merge",
+        "decorators": [
+          {
+            "deployment": "testbed"
+          }
+        ],
+        "entityIds": [
+          "urn:nist-oran.near-rt-ric"
+        ]
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "204"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # Update Schema Content by Name
+
+  This query updates schemas by adding a new decorator. The new decorator is added as a JSON object in the body of the call.
+
+  The call does not return anything.

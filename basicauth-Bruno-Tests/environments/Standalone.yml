@@ -1,0 +1,5 @@
+variables:
+  - name: baseURL
+    value: http://127.0.0.1:8800/oauth2/v1
+  - name: baseHost
+    value: http://localhost:8800

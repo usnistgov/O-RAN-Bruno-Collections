@@ -1,0 +1,12 @@
+name: ProxyTest
+variables:
+  - name: basicURL
+    value: http://localhost:8800/oauth2/v1
+    description: ""
+  - name: basicHost
+    value: http://127.0.0.1:8800
+    description: ""
+  - name: proxyURL
+    value: http://localhost:8811/oauth2/v1
+    disabled: true
+    description: ""

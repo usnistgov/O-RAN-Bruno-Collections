@@ -1,0 +1,57 @@
+info:
+  name: Create user schema (createUserDefinedSchema)
+  type: http
+  seq: 19
+
+http:
+  method: POST
+  url: "{{baseURL}}{{apiRoot}}/user-defined-schemas"
+  headers:
+    - name: Accept
+      value: application/json,   multipart/form-data
+  body:
+    type: multipart-form
+    data:
+      - name: ""
+        type: file
+        value:
+          - user-schema.json
+        contentType: application/json; charset=utf-8
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Check Content-Type", function () {
+          const contentHeader = res.headers['content-type'];
+          expect (contentHeader).to.eql("application/json");
+        });
+
+        test("Check For Location Header", function () {
+          const contentHeader = res.headers['location'];
+          expect (contentHeader).to.be.a.(string);
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+    - expression: res.body
+      operator: isJson
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+  omitHeaders:
+    - Accept
+
+docs: |-
+  # Create new user schema Content
+
+  This query sends a new user schema to the TEIV service. The schema is
+  sent as a file. There are no other parameters
+
+  The call returns a JSON string with the new schema registration and the location of the schema as a header.

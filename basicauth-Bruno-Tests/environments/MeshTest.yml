@@ -1,0 +1,8 @@
+name: MeshTest
+variables:
+  - name: baseURL
+    value: http://localhost:80/oauth2/v1
+    description: ""
+  - name: baseHost
+    value: http://localhost:80/
+    description: ""

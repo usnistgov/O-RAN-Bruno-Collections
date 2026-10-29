@@ -1,0 +1,75 @@
+info:
+  name: Client ID - cert mismatch
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{basicURL}}/token"
+  headers:
+    - name: Content-Type
+      value: application/x-www-form-urlencoded
+    - name: X-Forwarded-Client-Cert
+      value: By=spiffe://testbed.local/service;Hash=foobar;extrabit;URI=spiffe://testbed.local/serviceBAD;
+      description: Mock Header from Envoy sidecar
+    - name: X-SME-Forwarded-Client
+      value: By=spiffe://testbed.local/service;Hash=foobar;extrabit;URI=spiffe://testbed.local/service;
+      description: Mock header added by SME in proxy mode
+      disabled: true
+  body:
+    type: form-urlencoded
+    data:
+      - name: grant_type
+        value: client_credentials
+      - name: client_id
+        value: spiffe://testbed.local/service
+      - name: client_secret
+        value: none
+      - name: scope
+        value: '{"audience":"nist-oran","service":"any"}'
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Check Content-Type", function () {
+          const contentHeader = res.headers['content-type'];
+          expect (contentHeader).to.eql("application/problem+json");
+        });
+
+        test("Get Correct Error Msg", function () {
+          const data = res.getBody()
+          expect (data.error).to.eql("Invalid Client")
+          expect (data.error_uri).to.eql("/oauth2/v1/token")
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "400"
+    - expression: res.body
+      operator: isJson
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  # Client ID & Cert Name mismatch request Error
+
+  This test is for a bad request for a token to the authorization server. This request client_id and name in the client certificate, so should return an error message.
+
+  ## Prereqs
+
+  - The authorization server must be up and running.
+  - The SME knows the location of the authorization server if in `poxy` mode
+
+  ## Checks and Tests
+
+  - Assert: response status is `400`
+  - Assert: response body is JSON
+  - Test that the Content-Type is `application/problem+json`
+  - Test that the error response is in correct format

@@ -1,0 +1,98 @@
+info:
+  name: Get instance-Forbidden
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: "{{baseHost}}/service-apis/v1/allServiceAPIs?api-invoker-id=service.local&api-name=service1&api-version=v1&protocol=HTTP&data-format=JSON&aef-Id"
+  headers:
+    - name: Authorization
+      value: Bearer {{authToken}}
+    - name: X-Forwarded-Client-Cert
+      value: By=spiffe://testbed.local/service;cert=foobar;extrabit;URI=spiffe://attacker.local/service;
+  params:
+    - name: api-invoker-id
+      value: service.local
+      type: query
+    - name: api-name
+      value: service1
+      type: query
+    - name: api-version
+      value: v1
+      type: query
+    - name: protocol
+      value: HTTP
+      type: query
+    - name: data-format
+      value: JSON
+      type: query
+    - name: aef-Id
+      value: ""
+      type: query
+    - name: comm-type
+      value: ""
+      type: query
+      disabled: true
+    - name: api-cat
+      value: ""
+      type: query
+      disabled: true
+    - name: req-api-prov-name
+      value: ""
+      type: query
+      disabled: true
+    - name: supported-features
+      value: ""
+      type: query
+      disabled: true
+    - name: ue-ip-addr
+      value: ""
+      type: query
+      disabled: true
+    - name: service-kpis.maxReqRate
+      value: ""
+      type: query
+      disabled: true
+    - name: service-kpis.maxRestime
+      value: ""
+      type: query
+      disabled: true
+    - name: service-kpis.availability
+      value: ""
+      type: query
+      disabled: true
+    - name: service-kpis.avalComp
+      value: ""
+      type: query
+      disabled: true
+    - name: service-kpis.avalGraComp
+      value: ""
+      type: query
+      disabled: true
+    - name: service-kpis.avalMem
+      value: ""
+      type: query
+      disabled: true
+    - name: service-kpis.avalStore
+      value: ""
+      type: query
+      disabled: true
+    - name: service-kpis.conBand
+      value: ""
+      type: query
+      disabled: true
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "403"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

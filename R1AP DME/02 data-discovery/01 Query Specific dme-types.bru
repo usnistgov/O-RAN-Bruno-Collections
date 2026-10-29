@@ -1,0 +1,26 @@
+meta {
+  name: Query Specific dme-types
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{host}}:{{port}}{{apiRoot}}/data-discovery/v2/dme-types/{{dmeTypeId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Accept: application/json
+  X-Forwarded-Client-Cert: By=spiffe://testbed.local/service;cert=;foo
+  Authorization: Bearer {{authToken}}
+}
+
+vars:pre-request {
+  dmeTypeId: openran.smo.examples:pm-counters:1.0.0
+}
+
+assert {
+  res.status: in 200, 404
+}

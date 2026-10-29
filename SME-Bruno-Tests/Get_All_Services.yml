@@ -1,0 +1,35 @@
+info:
+  name: Get_All_Services
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: "{{baseHost}}/service-apis/v1/allServiceAPIs"
+  headers:
+    - name: Authorization
+      value: Bearer {{authToken}}
+    - name: X-Forwarded-Client-Cert
+      value: By=spiffe://testbed.local/service;cert=foobar;extrabit;URI=spiffe://testbed.local/service;
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Check Content-Type", function () {
+          const contentHeader = res.headers['content-type'];
+          expect (contentHeader).to.eql("application/json");
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body
+      operator: isArray
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

@@ -1,0 +1,111 @@
+info:
+  name: Negative get an individual service
+  type: http
+  seq: 5
+
+http:
+  method: GET
+  url: "{{baseHost}}/service-apis/v1/allServiceAPIs?api-invoker-id=none&api-name=serviceC&api-version=v1&protocol=HTTP&data-format=JSON"
+  headers:
+    - name: Authorization
+      value: Bearer {{authToken}}
+    - name: X-Forwarded-Client-Cert
+      value: By=spiffe://testbed.local/service;cert=foobar;extrabit;URI=spiffe://testbed.local/service;
+  params:
+    - name: api-invoker-id
+      value: none
+      type: query
+    - name: api-name
+      value: serviceC
+      type: query
+    - name: api-version
+      value: v1
+      type: query
+    - name: protocol
+      value: HTTP
+      type: query
+    - name: data-format
+      value: JSON
+      type: query
+    - name: comm-type
+      value: ""
+      type: query
+      disabled: true
+    - name: api-cat
+      value: ""
+      type: query
+      disabled: true
+    - name: req-api-prov-name
+      value: ""
+      type: query
+      disabled: true
+    - name: supported-features
+      value: ""
+      type: query
+      disabled: true
+    - name: ue-ip-addr
+      value: ""
+      type: query
+      disabled: true
+    - name: service-kpis.maxReqRate
+      value: ""
+      type: query
+      disabled: true
+    - name: service-kpis.maxRestime
+      value: ""
+      type: query
+      disabled: true
+    - name: service-kpis.availability
+      value: ""
+      type: query
+      disabled: true
+    - name: service-kpis.avalComp
+      value: ""
+      type: query
+      disabled: true
+    - name: service-kpis.avalGraComp
+      value: ""
+      type: query
+      disabled: true
+    - name: service-kpis.avalMem
+      value: ""
+      type: query
+      disabled: true
+    - name: service-kpis.avalStore
+      value: ""
+      type: query
+      disabled: true
+    - name: service-kpis.conBand
+      value: ""
+      type: query
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Check Content-Type", function () {
+          const contentHeader = res.headers['content-type'];
+          expect (contentHeader).to.eql("application/json");
+        });
+
+        test("Check Error Struct Values", function () {
+          const data = res.getBody()
+          expect (data.status).to.eql(404)
+          expect (data.cause).to.eql("No service exists with that API Name or ID")
+          expect (data.supportedFeatures).to.eql("none")
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "404"
+    - expression: res.body
+      operator: isJson
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

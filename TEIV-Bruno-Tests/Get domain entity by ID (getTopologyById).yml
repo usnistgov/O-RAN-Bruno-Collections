@@ -1,0 +1,58 @@
+info:
+  name: Get domain entity by ID (getTopologyById)
+  type: http
+  seq: 13
+
+http:
+  method: GET
+  url: "{{baseURL}}{{apiRoot}}/domains/:domain/entity-types/:entityType/entities/:entityID"
+  headers:
+    - name: Accept
+      value: application/yang-data+json
+  params:
+    - name: domain
+      value: RAN
+      type: path
+      description: The domain (RAN default)
+    - name: entityType
+      value: NearRTRICFunc
+      type: path
+      description: The entity type
+    - name: entityID
+      value: nist-oran.near-rt-ric
+      type: path
+      description: The ID
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Check Content-Type", function () {
+          const contentHeader = res.headers['content-type'];
+          expect (contentHeader).to.eql("application/json");
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body
+      operator: isJson
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+  omitHeaders:
+    - Accept
+
+docs: |-
+  # GET domain entity by ID
+
+  GET the entity by ID known by the TEIV service. This endpoint is specified by the TEIV specification. There is no body, and has no parameters.
+
+  And also contains the path parameters for the domain, entity-type and the entityID.
+
+  The returned content is a JSON object of the entity

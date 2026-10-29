@@ -1,0 +1,73 @@
+info:
+  name: NoGrant
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{basicURL}}/token"
+  headers:
+    - name: Content-Type
+      value: application/x-www-form-urlencoded
+    - name: X-SME-Forwarded-Client
+      value: By=spiffe://testbed.local/service;Hash=foobar;extrabit;URI=spiffe://testbed.local/service;
+      description: Mock header from SME when in proxy mode
+      disabled: true
+    - name: X-Forwarded-Client-Cert
+      value: By=spiffe://testbed.local/service;Hash=foobar;extrabit;URI=spiffe://testbed.local/service;
+      description: Mock Header from Envoy sidecar
+  body:
+    type: form-urlencoded
+    data:
+      - name: client_id
+        value: default
+      - name: client_secret
+        value: none
+      - name: scope
+        value: '{"audience":"nist-oran","service":"any"}'
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Check Content-Type", function () {
+          const contentHeader = res.headers['content-type'];
+          expect (contentHeader).to.eql("application/problem+json");
+        });
+
+        test("Get Correct Error Msg", function () {
+          const data = res.getBody()
+          expect (data.error).to.eql("unsupported_grant_type")
+          expect (data.error_uri).to.eql("/oauth2/v1/token")
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "400"
+    - expression: res.body
+      operator: isJson
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  # Token Request Error - No Grant included
+
+  This request is a bad token request. It is missing the proper grant in the request body. An error should be returned.
+
+  ## Prereqs
+
+  - The authorization server is up and running
+  - The body has the error
+
+  ## Tests and Checks
+
+  - Assert: The response code is `400`
+  - Assert: The response body is a JSON object
+  - Test that the Content-Type is `application/problem+json`
+  - Test that the correct JSON error description object is returned.

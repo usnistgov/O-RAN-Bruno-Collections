@@ -1,0 +1,135 @@
+meta {
+  name: Register Capabilities
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{host}}:{{dmeport}}{{apiRoot}}/data-registration/v2/production-capabilities
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Accept: application/json
+  X-Forwarded-Client-Cert: By=spiffe://testbed.local/service;cert=;foo
+  Authorization: {{authType}} {{authToken}}
+}
+
+body:json {
+  {
+    "dmeTypeDefinition": {
+      "dmeTypeId": {
+        "namespace": "openran.smo.examples",
+        "name": "pm-counters",
+        "version": "1.0.0"
+      },
+      "metadata": {
+        "dataCategory": ["PM counters"],
+        "rat": ["5G"]
+      },
+      "dataProductionSchemas": [
+        {
+          "intervalSec": 15,
+          "counters": [ "PRB_USED_DL", "PRB_USED_UL" ],
+          "cellId": "DC-1101-Cell-07"
+        }
+      ],
+      "dataDeliverySchemas": [
+        {
+          "type": "JSON_SCHEMA",
+          "deliverySchemaId": "pm-json-v1",
+          "description": "JSON rows with ts, cellId, name, value"
+        }
+      ],
+      "dataDeliveryMechanisms": [
+        { "dataDeliveryMethod": "PULL_HTTP" },
+        { "dataDeliveryMethod": "PUSH_HTTP" },
+        { 
+          "dataDeliveryMethod": "STREAMING_KAFKA",
+          "kafkaDeliveryConfiguration": {
+            "num-numPartitions": 1,
+            "cleanUpPolicy": "DELETE",
+            "compressionType": "compression type",
+            "retentionBytes": 1024,
+            "retentionMs": 2000
+          }
+        }
+      ]
+    },
+    "constraints": {
+      "maxQps": 50,
+      "maxParallelJobs": 3
+    },
+    "dataAccessEndPoint": {
+      "fqdn": "dme.example.net"
+    },
+    "dataDeliveryMode": [
+      "ONE_TIME",
+      "CONTINUOUS"
+    ]
+  }
+}
+
+assert {
+  res.status: eq 201
+}
+
+script:pre-request {
+  console.log("script:pre-request START");
+  const type = bru.getEnvVar("authType");
+  const token = bru.getEnvVar("authToken");
+  //if (token)
+  //{
+    console.log("authType: ", type);
+    console.log("authToken: ", token);
+  //}
+  console.log("script:pre-request STOP");
+}
+
+script:post-response {
+  const location = res.getHeader('location') || '';
+  if (location)
+  {
+    // Get the end of the location which is the registrationId
+    const regId = location.split("/").pop();
+    //bru.setEnvVar("registrationId", regId, { persist: false });
+    bru.setEnvVar("registrationId", regId);
+    console.info("Stored registrationId:", regId)
+  }
+  else
+  {
+    bru.deleteEnvVar('registrationId');
+    console.warn("No registrationId available; header is missing!")
+  }
+}
+
+tests {
+  const stat = res.getStatus();
+  
+  if (stat !== 201) 
+  {
+    const ct = (res.getHeader('content-type') || '').toLowerCase();
+    if (ct.includes('application/problem+json')) 
+    {
+      const p = res.getBody(); // already parsed JSON
+      console.log(`Problem: ${p.title || 'Unknown'} (${p.status || stat})`);
+      if (p.detail) console.log(` - detail: ${p.detail}`);
+      if (Array.isArray(p.violations)) 
+      {
+        for (const v of p.violations) 
+        {
+          console.log(` - violation: ${(v.field || v.parameter||'.n/a')} -> ${v.reason||v.message||''}`);
+        }
+      }
+      throw new Error(`Problem returned: ${p.title||'error'}`); // mark test failed
+    }
+    else 
+    {
+      const bodyPreview = String(res.getBody({ raw: true }) || '').slice(0, 500);
+      console.log(`Unexpected response ${stat}, CT=${ct}\n${bodyPreview}`);
+      //throw new Error(`Unexpected ${stat} ${ct}`);
+    }
+  }
+}

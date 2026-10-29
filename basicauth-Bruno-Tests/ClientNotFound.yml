@@ -1,0 +1,78 @@
+info:
+  name: ClientNotFound
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{basicURL}}/token"
+  headers:
+    - name: Content-Type
+      value: application/x-www-form-urlencoded
+    - name: X-Forwarded-Client-Cert
+      value: By=spiffe://testbed.local/service;Hash=foobar;extrabit;URI=spiffe://testbed.local/service10;
+      description: Mock Header from Envoy sidecar
+    - name: X-SME-Forwarded-Client
+      value: By=spiffe://testbed.local/service;Hash=foobar;extrabit;URI=spiffe://testbed.local/service10;
+      description: Header added by SME in proxy mode
+      disabled: true
+  body:
+    type: form-urlencoded
+    data:
+      - name: grant_type
+        value: client_credentials
+      - name: client_id
+        value: spiffe://testbed.local/foobar10
+      - name: client_secret
+        value: none
+      - name: scope
+        value: '{"audience":"nist-oran","service":"any"}'
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Check Content-Type", function () {
+          const contentHeader = res.headers['content-type'];
+          expect (contentHeader).to.eql("application/problem+json");
+        });
+
+        test("Get Correct Error Msg", function () {
+          const data = res.getBody()
+          expect (data.error).to.eql("unknown_client")
+          expect (data.error_uri).to.eql("/oauth2/v1/token")
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "404"
+    - expression: res.body
+      operator: isJson
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  # Token Request
+
+  This request is for an OAuth2 token for the given identity. This is a failure test because the identity is not known by the OAuth2 server. The identity is in the Header as it is expected that the server runs in a K8s environment with a service mesh. Depending on the mode, the header will be different:
+
+  - in `mesh` mode it should be `X-Forwarded-Client-Cert`
+  - in `proxy` mode it should be `X-SME-Forwarded-Client`
+
+  ## Prereqs
+
+  - Auth server is up and running
+  - The SPIFFE ID in the header does not have a scope mapping in the authorization server.
+
+  ## Checks and Tests
+
+  - Assert: response code is `404`
+  - Assert: response body is JSON
+  - Test that the JSON problem object is in the correct format.
+  - Test that the Content-Type is `application/problem+json`

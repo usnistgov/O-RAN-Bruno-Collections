@@ -1,0 +1,79 @@
+info:
+  name: Update Service
+  type: http
+  seq: 7
+
+http:
+  method: PUT
+  url: "{{serviceloc}}"
+  headers:
+    - name: Authorization
+      value: Bearer {{authToken}}
+    - name: X-Forwarded-Client-Cert
+      value: By=spiffe://testbed.local/service;cert=foobar;extrabit;URI=spiffe://testbed.local/service;
+  body:
+    type: json
+    data: |-
+      {
+        "apiName": "service1",
+        "apiID": "service-1",
+        "apiStatus": {
+          "aefId" : [ "api-1", "srv2" ]
+        },
+        "aefProfiles": [
+          {
+            "aefId": "api-1",
+            "versions": [
+              {"apiVersion" : "v1"},
+              {"apiVersion" : "v2"}
+            ],
+            "protocol": "HTTP_2",
+            "dataFormat": "JSON",
+            "securityMethods": ["OAUTH" ],
+            "domainName": "example.local",
+            "interfaceDescriptions": [
+              {
+                "ipv4Addr": "127.0.0.1",
+                "ipv6Addr": "::1",
+                "fqdn": "example.com",
+                "port": 8080,
+                "apiPrefix": "/service/api"
+              } 
+            ]
+          }
+        ],
+        "description": "The api does something",
+        "pubApiPath" : ["/path"],
+        "ccfId": "CAPIF-3",
+        "apiProvName": "ExampleCo"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Check Content-Type", function () {
+          const contentHeader = res.headers['content-type'];
+          expect (contentHeader).to.eql("application/json");
+        });
+
+        test("Check Update Values", function () {
+          const data = res.getBody()
+          expect (data.apiName).to.eql("service1")
+          expect (data.apiId).to.eql("service-1")
+          expect (data.ccfId).to.eql("CAPIF-3")
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body
+      operator: isJson
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

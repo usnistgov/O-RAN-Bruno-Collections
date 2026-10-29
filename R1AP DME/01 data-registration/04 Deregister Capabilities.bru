@@ -1,0 +1,60 @@
+meta {
+  name: Deregister DmeTypeRelatedCapabilities
+  type: http
+  seq: 4
+}
+
+delete {
+  url: {{host}}:{{port}}{{apiRoot}}/data-registration/v2/production-capabilities/{{registrationId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Accept: application/json
+  X-Forwarded-Client-Cert: By=spiffe://testbed.local/service;cert=;foo
+  Authorization: Bearer {{authToken}}
+}
+
+vars:pre-request {
+  overwriteId: 
+}
+
+assert {
+  res.status: eq 204
+}
+
+script:pre-request {
+  // (1) Read an optional ID overwrite
+  const alternateId = bru.getRequestVar("overwriteId"); 
+  let overwritten = false;
+  
+  if (alternateId !== undefined && String(alternateId).trim() != "")
+  {
+    console.info("Overwrite registrationId to use:", alternateId);
+    bru.setEnvVar("registrationId", String(alternateId).trim(), { persist: false });
+    overwritten = true;
+  }
+  
+  // (2) Now read the (possible overwritten) registrationId
+  const regId = bru.getEnvVar("registrationId"); 
+  
+  // (3) Validate the existence of the registrationId
+  if (!regId || String(regId).trim() === "") 
+  {
+    throw new Error("registrationId is not set. Run 'Register Capabilities' first or set oevrwriteId!");
+  }
+  else 
+  {
+    if (overwritten)
+    {
+      console.info("Use overwritten registrationId:", regId);
+    }
+    else
+    {
+      console.info("Use existing registrationId:", regId);
+    }
+  }
+  
+}

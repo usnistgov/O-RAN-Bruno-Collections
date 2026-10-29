@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://operator.com/schemas/teiv-site-decorators.json",
+  "title": "TEIVCustomSiteDecorators",
+  "description": "User-defined schema validating custom operational decorators on TE&IV entities",
+  "type": "object",
+  "properties": {
+    "decorators": {
+      "type": "object",
+      "properties": {
+        "com.operator:deployment-phase": {
+          "type": "string",
+          "enum": ["planning", "staging", "active", "decommissioned"],
+          "description": "Lifecycle status of the network node"
+        },
+        "com.operator:sla-tier": {
+          "type": "string",
+          "enum": ["gold", "silver", "bronze"],
+          "default": "silver"
+        },
+        "com.operator:max-power-budget-watts": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000,
+          "description": "Maximum power allocation in watts"
+        },
+        "com.operator:maintenance-contact": {
+          "type": "string",
+          "format": "email",
+          "description": "Primary contact email for site alerts"
+        },
+        "com.operator:is-backup-active": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "com.operator:deployment-phase",
+        "com.operator:sla-tier"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": ["decorators"]
+}

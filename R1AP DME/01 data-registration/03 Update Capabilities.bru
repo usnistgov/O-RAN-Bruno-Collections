@@ -1,0 +1,134 @@
+meta {
+  name: Update Capabilities
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{host}}:{{port}}{{apiRoot}}/data-registration/v2/production-capabilities/{{registrationId}}
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Accept: application/json
+  X-Forwarded-Client-Cert: By=spiffe://testbed.local/service;cert=;foo
+  Authorization: Bearer {{authToken}}
+}
+
+body:json {
+  {
+    "dmeTypeDefinition": {
+      "dmeTypeId": {
+        "namespace": "openran.smo.examples",
+        "name": "other-counters",
+        "version": "2.0.0"
+      },
+      "metadata": {
+        "dataCategory": ["Other counters"],
+        "rat": ["5G"]
+      },
+      "dataProductionSchemas": [
+        {
+          "intervalSec": 15,
+          "counters": [ "PRB_USED_DL", "PRB_USED_UL" ],
+          "cellId": "DC-1101-Cell-07"
+        }
+      ],
+      "dataDeliverySchemas": [
+        {
+          "type": "JSON_SCHEMA",
+          "deliverySchemaId": "pm-json-v1",
+          "description": "JSON rows with ts, cellId, name, value"
+        }
+      ],
+      "dataDeliveryMechanisms": [
+        { "dataDeliveryMethod": "PULL_HTTP" },
+        { "dataDeliveryMethod": "PUSH_HTTP" }
+      ]
+    },
+    "constraints": {
+      "maxQps": 50,
+      "maxParallelJobs": 3
+    },
+    "dataAccessEndPoint": {
+      "fqdn": "dme.example.net"
+    },
+    "dataDeliveryMode": [
+      "ONE_TIME",
+      "CONTINUOUS"
+    ]
+  }
+}
+
+vars:pre-request {
+  overwriteId: 
+}
+
+assert {
+  res.status: eq 200
+}
+
+script:pre-request {
+  // (1) Read an optional ID overwrite
+  const alternateId = bru.getRequestVar("overwriteId"); 
+  let overwritten = false;
+  
+  if (alternateId !== undefined && String(alternateId).trim() != "")
+  {
+    console.info("Overwrite registrationId to use:", alternateId);
+    bru.setEnvVar("registrationId", String(alternateId).trim(), { persist: false });
+    overwritten = true;
+  }
+  
+  // (2) Now read the (possible overwritten) registrationId
+  const regId = bru.getEnvVar("registrationId"); 
+  
+  // (3) Validate the existence of the registrationId
+  if (!regId || String(regId).trim() === "") 
+  {
+    throw new Error("registrationId is not set. Run 'Register Capabilities' first or set overwriteId!");
+  }
+  else 
+  {
+    if (overwritten)
+    {
+      console.info("Use overwritten registrationId:", regId);
+    }
+    else
+    {
+      console.info("Use existing registrationId:", regId);
+    }
+  }
+}
+
+tests {
+  const stat = res.getStatus();
+  
+  if (stat !== 200) 
+  {
+    const ct = (res.getHeader('content-type') || '').toLowerCase();
+    
+    if (ct.includes('application/problem+json')) 
+    {
+      const p = res.getBody(); // already parsed JSON
+      console.log(`Problem: ${p.title || 'Unknown'} (${p.status || stat})`);
+      if (p.detail) console.log(` - detail: ${p.detail}`);
+      if (Array.isArray(p.violations)) 
+      {
+        for (const v of p.violations) 
+        {
+          console.log(` - violation: ${(v.field || v.parameter||'.n/a')} -> ${v.reason||v.message||''}`);
+        }
+      }
+      throw new Error(`Problem returned: ${p.title||'error'}`); // mark test failed
+    }
+    else 
+    {
+      const bodyPreview = String(res.getBody({ raw: true }) || '').slice(0, 500);
+      console.log(`Unexpected response ${stat}, CT=${ct}\n${bodyPreview}`);
+      throw new Error(`Unexpected ${stat} ${ct}`);
+    }
+  }
+}

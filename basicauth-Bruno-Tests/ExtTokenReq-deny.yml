@@ -1,0 +1,77 @@
+info:
+  name: ExtTokenReq-deny
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: "{{basicURL}}/token"
+  headers:
+    - name: Content-Type
+      value: application/x-www-form-urlencoded
+    - name: X-SME-Forwarded-Client
+      value: By=spiffe://testbed.local/proxy;Hash=foobar;extrabit;URI=spiffe://testbed.local/intonly;
+      disabled: true
+    - name: X-Forwarded-Client-Cert
+      value: By=spiffe://testbed.local/service;Hash=foobar;extrabit;URI=spiffe://testbed.local/service;
+      description: Mock Header from Envoy sidecar
+  body:
+    type: form-urlencoded
+    data:
+      - name: grant_type
+        value: client_credentials
+      - name: client_id
+        value: spiffe://testbed.local/service
+      - name: client_secret
+        value: none
+      - name: scope
+        value: '{"audience":"external","service":"a1"}'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Check Content-Type", function () {
+          const contentHeader = res.headers['content-type'];
+          expect (contentHeader).to.eql("application/problem+json");
+        });
+
+        test("Get Correct Error Msg", function () {
+          const data = res.getBody()
+          expect (data.error).to.eql("Forbidden")
+          expect (data.error_uri).to.eql("/oauth2/v1/token")
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "403"
+    - expression: res.body
+      operator: isJson
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  # Token Request
+
+  This request is for an OAuth2 token for the given identity. This is a failure test because the client is requesting an external token, but is not allowed. The identity is in the Header as it is expected that the server runs in a K8s environment with a service mesh. Depending on the mode, the header will be different:
+
+  - in `mesh` mode it should be `X-Forwarded-Client-Cert`
+  - in `proxy` mode it should be `X-SME-Forwarded-Client`
+
+  ## Prereqs
+
+  - Auth server is up and running
+  - The SPIFFE ID in the header has a scope mapping in the authorization server.
+  - The SPIFFE ID does not have any mapping that allows a external token
+
+  ## Checks and Tests
+
+  - Assert: response code is `403`
+  - Assert: response body is JSON
+  - Test that the JSON object is in the correct format.
+  - Test that the Content-Type is `application/json`

@@ -1,0 +1,35 @@
+meta {
+  name: Install Roles
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{oauth}}/oauth2/v1/provision/new
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/x-www-form-urlencoded;charset=UTF-8
+  Accept: application/json
+  X-Forwarded-Client-Cert: By={{cid}};Hash=foobar;foo;URI={{cidURL}}
+  X-SME-Forwarded-Client: By={{cid}};Hash=foobar;foo;URI={{cidURL}}
+}
+
+body:json {
+  {
+    "name": "{{cid}}",
+    "roles": "dme-dr-reg-type dme-dr-dreg-type dme-dr-upd-type dme-dr-qry-type dme-dd-type-single dme-dd-type-all"
+  }
+}
+
+vars:pre-request {
+  oauth: {{host}}:{{smeport}}
+  cid: {{spiffeTester}}
+  cidURL: {{cid}}
+}
+
+assert {
+  res.status: eq 201
+}

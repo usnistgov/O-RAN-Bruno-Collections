@@ -1,0 +1,55 @@
+meta {
+  name: Request Token
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{oauth}}/oauth2/v1/token
+  body: formUrlEncoded
+  auth: none
+}
+
+headers {
+  Content-Type: application/x-www-form-urlencoded;charset=UTF-8
+  Accept: application/json
+  X-Forwarded-Client-Cert: By={{cid}};Hash=foobar;foo;URI={{cidURL}}
+  X-SME-Forwarded-Client: By={{cid}};Hash=foobar;foo;URI={{cidURL}}
+}
+
+body:form-urlencoded {
+  grant_type: client_credentials
+  client_id: {{spiffeTester}}
+  client_secret: none
+  scope: everything
+}
+
+vars:pre-request {
+  oauth: {{host}}:{{smeport}}
+  cid: {{spiffeTester}}
+  cidURL: {{cid}}
+}
+
+assert {
+  res.status: eq 200
+  res.body: isJson
+}
+
+script:pre-request {
+  console.log("oauth: ", bru.getEnvVar("oath"));
+}
+
+script:post-response {
+  const type = res.body?.token_type || bru.getEnvVar("_authType");
+  const token = res.body?.access_token || bru.getEnvVar("_authToken");
+  
+  if (token) {
+    bru.setEnvVar("authType", type);
+    bru.setEnvVar("authToken", token);
+    console.log("AuthType = ", type);
+    console.log("AuthToken = ", token);
+  }
+  else { 
+    console.error("No token found.")
+  }
+}

@@ -1,0 +1,64 @@
+info:
+  name: Create RAN entity
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseURL}}{{apiRoot}}/domains/RAN/entity-types/:entityType/entities"
+  headers:
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: entityType
+      value: NearRTRICFunc
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "id": "urn:nist-oran.near-rt-ric",
+        "attributes": {
+          "nearRtRicId": "nearRtRic0",
+          "pLMNId": {
+            "mcc": "111",
+            "mnc": "222"
+          },
+          "sourceIds": ["admin"],
+          "classifiers": ["nist"]
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Check Return Message", function () {
+          const data = res.getBody()
+          expect (data).to.eql("Success");
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  # Create RAN Entity
+
+  This query sends a JSON encoded NearRT RIC entity entry for the RAN domain. This endpoint is NOT part of the official API, but added as another way to add entities to the DB.
+
+  ## What is sent
+
+  A JSON encoded body, with headers indicating that the body is JSON encoded and responses should be JSON. The JSON body is a NearRT RIC entity entry for the RAN domain that contains the NearRT RIC identity for this RAN deployment.
+
+  ## What is expected in return
+
+  Response code `201` is returned indicating Success. A text response of `Success` is also returned.

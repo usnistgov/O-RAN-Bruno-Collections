@@ -1,0 +1,60 @@
+info:
+  name: Create Cloud Relationship
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseURL}}{{apiRoot}}/domains/or-teiv-cloud/entity-types/:relType/relationships"
+  headers:
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: relType
+      value: CloudNFRelationship
+      type: path
+      description: Relationship type
+  body:
+    type: json
+    data: |-
+      {
+        "id": "urn:nist-oran.cloudNF.RICrelationship",
+        "aSide" : "urn:nist-oran.cloudNF.nearRTRic0",
+        "bSide" : "urn:nist-oran.smo.smo",
+        "sourceIds": ["admin"],
+        "classifiers": ["a1"]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Check Return Message", function () {
+          const data = res.getBody()
+          expect (data).to.eql("Success");
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  # Create cloud Relationship
+
+  This query sends a JSON encoded NearRT RIC relationship entry for the cloud domain. This endpoint is NOT part of the official API, but added as another way to add relationships to the DB.
+
+  ## What is sent
+
+  A JSON encoded body, with headers indicating that the body is JSON encoded. The JSON body is a NearRT RIC relationship entry for the cloud domain that contains the NearRT RIC identity for this RAN deployment.
+
+  ## What is expected in return
+
+  Response code `201` is returned indicating Success. A text response of `Success` is also returned.

@@ -1,0 +1,5 @@
+name: Proxy
+variables:
+  - name: poxyURL
+    value: http://localhost/
+    description: ""

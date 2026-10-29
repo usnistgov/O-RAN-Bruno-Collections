@@ -1,0 +1,62 @@
+info:
+  name: GetJWKS
+  type: http
+  seq: 9
+
+http:
+  method: GET
+  url: "{{basicURL}}/jwks"
+  headers:
+    - name: X-Forworded-Client-Cert
+      value: By=spiffe://testbed.local/service;Hash=foobar;extrabit;URI=spiffe://testbed.local/exservice;
+      description: Mock Header from Envoy sidecar
+    - name: X-SME-Forwarded-Client
+      value: By=spiffe://testbed.local/proxy;Hash=foobar;extrabit;URI=spiffe://testbed.local/exservice;
+      description: Header added by SME in proxy mode
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Check Content-Type", function () {
+          const contentHeader = res.headers['content-type'];
+          expect (contentHeader).to.eql("application/json");
+        });
+
+        test("Check Response Simple Check", function () {
+          const data = res.getBody()
+          expect (data.kid).to.be.a('string')
+          expect (data.kty).to.be.a('string')
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body
+      operator: isJson
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  # Get JWKS
+
+  This test is for the SME to pass through the request for the JWKS key to the authorization server. 
+
+  ## Prereqs
+
+  - The authorization server must be up and running.
+  - The SME/proxy knows the location of the authorization server (when operatng in `proxy` mode)
+
+  ## Checks & Tests
+
+  - Assert: status code is `200`
+  - Assert: response body is JSON
+  - Test that the Content-Type is `application/json`
+  - Test that the JSON object returned is the JWKS for the server.

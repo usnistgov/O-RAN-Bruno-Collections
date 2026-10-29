@@ -1,0 +1,33 @@
+info:
+  name: Delete user defined schema (deleteUserDefinedSchema)
+  type: http
+  seq: 22
+
+http:
+  method: DELETE
+  url: "{{baseURL}}{{apiRoot}}/user-defined-schemas/:schemaName"
+  params:
+    - name: schemaName
+      value: TEIVCustomSiteDecorators
+      type: path
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "204"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # Delete User Defined Schema Content by Name
+
+  This query deletes the known schema by name. The name must be included in the path of the call.
+
+  The call does not return anything.

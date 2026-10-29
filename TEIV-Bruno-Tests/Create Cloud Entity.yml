@@ -1,0 +1,63 @@
+info:
+  name: Create Cloud Entity
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseURL}}{{apiRoot}}/domains/or-teiv-cloud/entity-types/:entityType/entities"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  params:
+    - name: entityType
+      value: CloudNFEntity
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "id": "urn:nist-oran.cloudNF.nearRtRic0",
+        "attributes": {
+          "cloudifiedNfId": "nearRtRic0",
+          "fqdn": "near-rt-ric.nist-oran.anri.nit.gov"
+        },
+        "sourceIds": ["admin"],
+        "classifiers": ["a1"]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Check Return Message", function () {
+          const data = res.getBody()
+          expect (data).to.eql("Success");
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: |-
+  # Create Cloud Entity
+
+  This query sends a JSON encoded NearRT RIC entity entry for the cloud domain. This endpoint is NOT part of the official API, but added as another way to add entities to the DB.
+
+  ## What is sent
+
+  A JSON encoded body, with headers indicating that the body is JSON encoded and responses should be JSON. The JSON body is a NearRT RIC entity entry for the cloud domain that contains the NearRT RIC identity for this RAN deployment.
+
+  ## What is expected in return
+
+  Response code `201` is returned indicating Success. A text response of `Success` is also returned.

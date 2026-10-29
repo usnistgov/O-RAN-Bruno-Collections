@@ -1,0 +1,58 @@
+info:
+  name: Get relationship by ID (getRelationshipById)
+  type: http
+  seq: 16
+
+http:
+  method: GET
+  url: "{{baseURL}}{{apiRoot}}/domains/:domain/relationship-type/:relationType/relationships/:relationID"
+  headers:
+    - name: Accept
+      value: application/yang-data+json
+  params:
+    - name: domain
+      value: RAN
+      type: path
+      description: The domain
+    - name: relationType
+      value: NearRTRicRelationship
+      type: path
+      description: The Relationship type
+    - name: relationID
+      value: nist,oran,RAN,RICrelationship
+      type: path
+      description: The relationship ID
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Check Content-Type", function () {
+          const contentHeader = res.headers['content-type'];
+          expect (contentHeader).to.eql("application/json");
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body
+      operator: isJson
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+  omitHeaders:
+    - Accept
+
+docs: |-
+  # GET relationship by ID
+
+  GET the entity by ID known by the TEIV service. This endpoint is specified by the TEIV specification. There is no body, and takes no parameters:
+
+  And also contains the path parameters for the domain, relationship-type and the relationship ID.
+
+  The returned content is a JSON object of the relationship

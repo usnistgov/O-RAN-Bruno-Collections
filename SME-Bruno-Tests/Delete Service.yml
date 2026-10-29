@@ -1,0 +1,27 @@
+info:
+  name: Delete Service
+  type: http
+  seq: 8
+
+http:
+  method: DELETE
+  url: "{{serviceloc}}"
+  headers:
+    - name: Authorization
+      value: Bearer {{authToken}}
+    - name: X-Forwarded-Client-Cert
+      value: By=spiffe://testbed.local/service;cert=foobar;extrabit;URI=spiffe://testbed.local/service;
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "204"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

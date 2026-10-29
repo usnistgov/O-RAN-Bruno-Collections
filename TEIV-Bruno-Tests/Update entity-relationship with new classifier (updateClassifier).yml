@@ -1,0 +1,44 @@
+info:
+  name: Update entity/relationship with new classifier (updateClassifier)
+  type: http
+  seq: 23
+
+http:
+  method: POST
+  url: "{{baseURL}}{{apiRoot}}/manage-classifiers"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "operation": "merge",
+        "classifiers": [
+          "com.operator:high-reliability-zone"
+        ],
+        "entityIds": [
+          "urn:nist-oran.near-rt-ric"
+        ]
+      }
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "204"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # Update Schema Content by Name
+
+  This query updates schemas by adding a new classifier. The new classifier is added as a JSON object in the body of the call.
+
+  The call does not return anything.

@@ -1,0 +1,41 @@
+info:
+  name: Get schema by name (getSchemaByName)
+  type: http
+  seq: 18
+
+http:
+  method: GET
+  url: "{{baseURL}}{{apiRoot}}/schema/:schemaName/content"
+  params:
+    - name: schemaName
+      value: nearRTRICRan
+      type: path
+      description: The schema name
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Check Content-Type", function () {
+          const contentHeader = res.headers['content-type'];
+          expect (contentHeader).to.eql("text/plain");
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: |-
+  # Get Schema Content by Name
+
+  This query returns the known schema by name. The name must be included in the path of the call.
+
+  The call returns a text string.

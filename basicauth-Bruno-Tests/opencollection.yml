@@ -1,0 +1,60 @@
+opencollection: 1.0.0
+
+info:
+  name: lolauth-test-bruno
+config:
+  proxy:
+    inherit: false
+    config:
+      protocol: http
+      hostname: ""
+      port: ""
+      auth:
+        username: ""
+        password: ""
+        disabled: true
+      bypassProxy: ""
+    disabled: true
+
+docs:
+  content: |-
+    # basicAuth Test Bruno
+
+    This is the collection of Bruno tests for the authorization server. There are calls for the various endpoints and include some for error responses. The basicauth server is general purpose so it allows a custom prefix to be added to all OAuth2 related endpoints. There is also a special `/control` path for management of some service functionality such as shutting down the server and adding a new service to the provision mappings. It is assumed that workloads under test will not use the `/control` endpoints.
+
+    The server can be configured to use an ECDSA or ML-DSA signing key.
+
+    ## TokenReq - Request a Token (presumed successful)
+
+    This is a request for an Oauth2 token that should succeed if using the default mappings.
+
+    ## NoGrant
+
+    Bad query where the `grant_type` in the toke request is missing. Should return an error response.
+
+    ## BadGrantTypeReq
+
+    Bad query where the `grant_type` is not the proper value. Should return an error repsonse.
+
+    ## GetJWKS
+
+    This is a request for the authorization server's public key. The public key is returned in JWKS format. See [RFC 7517](https://datatracker.ietf.org/doc/html/rfc7517)
+
+    ## AddNewProvision
+
+    This adds a new SPIFFE ID/roles mapping to the internal data of `basicAuth`. This uses the `/control` endpoint. This can be used by tester to dynamically add a new mapping instead of having to restart the `basicauth` server. 
+
+    ## GetCurrentMappings
+
+    Returns the current SPIFFE ID/role mappings in the server.
+
+    ## Get metadata
+
+    Returns the server metadata as defined in [RFC8418](https://datatracker.ietf.org/doc/html/rfc8414). 
+  type: text/markdown
+bundled: false
+extensions:
+  bruno:
+    ignore:
+      - node_modules
+      - .git
